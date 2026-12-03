@@ -12,10 +12,11 @@ from flask_login import (
 from flask_mail import Mail, Message
 from flask_migrate import Migrate
 
-from flask_sqlalchemy import SQLAlchemy
+
 from dotenv import load_dotenv
 
 from forms import ContactoForm, LoginForm
+from models import Tarea, Usuario, db
 
 load_dotenv()
 app = Flask(__name__)
@@ -29,7 +30,7 @@ app.config["MAIL_DEFAULT_SENDER"] = "proyecto@ejemplo.com"
 app.config["MAIL_SUPPRESS_SEND"] = True
 
 bootstrap = Bootstrap5(app)
-db = SQLAlchemy(app)
+db.init_app(app)
 migrate = Migrate(app, db)
 login_manager = LoginManager(app)
 login_manager.login_view = "login"
@@ -37,11 +38,6 @@ mail = Mail(app)
 
 
 
-class Usuario(UserMixin, db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    nombre = db.Column(db.String(80), nullable=False)
-    correo = db.Column(db.String(120), unique=True, nullable=False)
-    grupo = db.Column(db.String(10))
 
 
 @login_manager.user_loader
