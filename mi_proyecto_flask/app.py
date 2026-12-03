@@ -18,6 +18,8 @@ from dotenv import load_dotenv
 from forms import ContactoForm, TareaForm, LoginForm
 from models import Tarea, Usuario, db
 
+from flask_wtf.csrf import CSRFProtect
+
 load_dotenv()
 app = Flask(__name__)
 
@@ -30,6 +32,7 @@ app.config["MAIL_DEFAULT_SENDER"] = "proyecto@ejemplo.com"
 app.config["MAIL_SUPPRESS_SEND"] = True
 
 bootstrap = Bootstrap5(app)
+csrf = CSRFProtect(app)
 db.init_app(app)
 migrate = Migrate(app, db)
 login_manager = LoginManager(app)
@@ -132,6 +135,26 @@ def lista_tareas():
 def detalle_tarea(id):
     tarea = db.get_or_404(Tarea, id)
     return render_template("detalle_tarea.html", tarea=tarea)
+
+@app.route("/tareas/<int:id>/editar", methods=["GET", "POST"])
+def editar_tarea(id):
+    tarea = db.get_or_404(Tarea, id)
+    form = TareaForm(obj=tarea)
+    if form.validate_on_submit():
+        tarea.titulo = form.titulo.data
+        tarea.fecha_limite = form.fecha_limite.data
+        db.session.commit()
+        flash("Cambios guardados.", "success")
+        return redirect(url_for("lista_tareas"))
+    return render_template("editar_tarea.html", form=form, tarea=tarea)
+
+@app.route("/tareas/<int:id>/eliminar", methods=["POST"])
+def eliminar_tarea(id):
+    tarea = db.get_or_404(Tarea, id)
+    db.session.delete(tarea)
+    db.session.commit()   
+    flash("Tarea eliminada.", "success")
+    return redirect(url_for("lista_tareas"))
 
 if __name__ == "__main__":
     app.run(debug=True)
