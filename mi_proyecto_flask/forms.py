@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, SubmitField
-from wtforms.validators import DataRequired, Email
+from wtforms import DateField,StringField, SubmitField
+from wtforms.validators import DataRequired, Email, Optional
 
 
 class ContactoForm(FlaskForm):
@@ -26,3 +26,8 @@ class LoginForm(FlaskForm):
         ],
     )
     entrar = SubmitField("Entrar")
+
+class TareaForm(FlaskForm):
+    titulo = StringField("Título", validators=[DataRequired(message="Escribe el título de la tarea")])
+    fecha_limite = DateField("Fecha límite (opcional)", validators=[Optional()])
+    enviar = SubmitField("Guardar")

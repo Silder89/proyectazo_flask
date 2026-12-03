@@ -15,7 +15,7 @@ from flask_migrate import Migrate
 
 from dotenv import load_dotenv
 
-from forms import ContactoForm, LoginForm
+from forms import ContactoForm, TareaForm, LoginForm
 from models import Tarea, Usuario, db
 
 load_dotenv()
@@ -112,6 +112,26 @@ def logout():
     flash("Cerraste tu sesión.", "info")
     return redirect(url_for("index"))
 
+@app.route("/tareas/nueva", methods=["GET", "POST"])
+def nueva_tarea():
+    form = TareaForm()
+    if form.validate_on_submit():
+        tarea = Tarea(titulo=form.titulo.data, fecha_limite=form.fecha_limite.data)
+        db.session.add(tarea)
+        db.session.commit()
+        flash(f"Tarea “{tarea.titulo}” guardada.", "success")
+        return redirect(url_for("lista_tareas"))
+    return render_template("nueva_tarea.html", form=form)
+
+@app.route("/tareas")
+def lista_tareas():
+    tareas = Tarea.query.order_by(Tarea.id).all()
+    return render_template("lista_tareas.html", tareas=tareas)
+
+@app.route("/tareas/<int:id>")
+def detalle_tarea(id):
+    tarea = db.get_or_404(Tarea, id)
+    return render_template("detalle_tarea.html", tarea=tarea)
 
 if __name__ == "__main__":
     app.run(debug=True)
