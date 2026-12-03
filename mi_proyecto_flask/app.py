@@ -25,6 +25,7 @@ app = Flask(__name__)
 
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY")
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///proyecto.db"
+app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "sqlite:///proyecto.db")
 
 app.config["MAIL_SERVER"] = "smtp.example.com"
 app.config["MAIL_PORT"] = 587
@@ -155,6 +156,24 @@ def eliminar_tarea(id):
     db.session.commit()   
     flash("Tarea eliminada.", "success")
     return redirect(url_for("lista_tareas"))
+
+@app.route("/tareas/<int:id>/completar", methods=["POST"])
+def completar_tarea(id):
+    """Marca una tarea como completada, siempre que ya tenga una fecha límite."""
+    tarea = db.get_or_404(Tarea, id)
+    if tarea.fecha_limite is None:
+       flash("Esta tarea necesita una fecha límite antes de completarse.", "warning")
+       return redirect(url_for("detalle_tarea", id=id))
+    tarea.completada = True
+    db.session.commit()
+    flash("¡Tarea completada!", "success")
+    return redirect(url_for("lista_tareas"))
+
+@app.errorhandler(404)
+def pagina_no_encontrada(error):
+    return render_template("404.html"), 404
+
+
 
 if __name__ == "__main__":
     app.run(debug=True)
